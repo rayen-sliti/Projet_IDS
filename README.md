@@ -20,6 +20,8 @@ importants) ; seuls les livrables, configurations et scripts d'automatisation le
 | `L3/` | Exports JSON des 3 tableaux de bord Grafana + captures d'écran |
 | `preuves/` | Registres de tests réels (commandes + sorties des campagnes d'attaque Kali) et scripts de scénario |
 | `scripts/` | Scripts d'automatisation utilisés pour construire et exploiter le labo (voir ci-dessous) |
+| `rendu_final/` | Compte-rendu final consolidé TP1+TP2 et support de présentation (PPTX) |
+| `sujets/` | Énoncés originaux des TP1 et TP2 |
 
 ## Scripts (`scripts/`)
 
