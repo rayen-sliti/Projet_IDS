@@ -1,0 +1,719 @@
+{
+  "editable": true,
+  "id": 1861472843767808,
+  "panels": [
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "splunk-rest"
+      },
+      "description": "Nombre total d'alertes Suricata sur la periode selectionnee",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "count",
+              "text": "count",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest"
+          },
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "body_content_type": "application/x-www-form-urlencoded",
+            "body_form": [
+              {
+                "key": "search",
+                "value": "search index=nids_suricata event_type=alert src_ip=\"$src_ip\" alert.severity=\"$severity\" | stats count"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ],
+            "body_type": "x-www-form-urlencoded",
+            "method": "POST"
+          }
+        }
+      ],
+      "title": "Total des alertes Suricata",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "splunk-rest"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Haute"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Moyenne"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Basse"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 18,
+        "x": 6,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "time",
+              "text": "time",
+              "type": "timestamp_epoch"
+            },
+            {
+              "selector": "Haute",
+              "text": "Haute",
+              "type": "number"
+            },
+            {
+              "selector": "Moyenne",
+              "text": "Moyenne",
+              "type": "number"
+            },
+            {
+              "selector": "Basse",
+              "text": "Basse",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest"
+          },
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "body_content_type": "application/x-www-form-urlencoded",
+            "body_form": [
+              {
+                "key": "search",
+                "value": "search index=nids_suricata event_type=alert src_ip=\"$src_ip\" alert.severity=\"$severity\" | bin _time span=1m | stats count(eval('alert.severity'=1)) as Haute count(eval('alert.severity'=2)) as Moyenne count(eval('alert.severity'=3)) as Basse by _time | eval time=_time*1000 | sort time | fields time Haute Moyenne Basse"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ],
+            "body_type": "x-www-form-urlencoded",
+            "method": "POST"
+          }
+        }
+      ],
+      "title": "Alertes Suricata par severite (evolution)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "splunk-rest"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      },
+      "id": 3,
+      "options": {
+        "legend": {
+          "displayMode": "hidden"
+        },
+        "orientation": "horizontal",
+        "xField": "signature"
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "signature",
+              "text": "signature",
+              "type": "string"
+            },
+            {
+              "selector": "count",
+              "text": "count",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest"
+          },
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "body_content_type": "application/x-www-form-urlencoded",
+            "body_form": [
+              {
+                "key": "search",
+                "value": "search index=nids_suricata event_type=alert src_ip=\"$src_ip\" alert.severity=\"$severity\" | stats count by alert.signature | sort -count | head 10 | rename alert.signature as signature"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ],
+            "body_type": "x-www-form-urlencoded",
+            "method": "POST"
+          }
+        }
+      ],
+      "title": "Top 10 des signatures Suricata",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "splunk-rest"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "cellOptions": {
+              "type": "color-background"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      },
+      "id": 4,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "src_ip",
+              "text": "src_ip",
+              "type": "string"
+            },
+            {
+              "selector": "count",
+              "text": "count",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest"
+          },
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "body_content_type": "application/x-www-form-urlencoded",
+            "body_form": [
+              {
+                "key": "search",
+                "value": "search index=nids_suricata event_type=alert src_ip=\"$src_ip\" alert.severity=\"$severity\" | stats count by src_ip | sort -count | head 10"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ],
+            "body_type": "x-www-form-urlencoded",
+            "method": "POST"
+          }
+        }
+      ],
+      "title": "Top des adresses IP sources",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "splunk-rest"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 0,
+        "y": 18
+      },
+      "id": 5,
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "values": [
+            "value"
+          ]
+        },
+        "pieType": "donut",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^count$/",
+          "values": true
+        }
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "service",
+              "text": "service",
+              "type": "string"
+            },
+            {
+              "selector": "count",
+              "text": "count",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest"
+          },
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "body_content_type": "application/x-www-form-urlencoded",
+            "body_form": [
+              {
+                "key": "search",
+                "value": "search index=nids_zeek id.orig_h=* | eval service=coalesce(service,\"inconnu\") | stats count by service | sort -count"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ],
+            "body_type": "x-www-form-urlencoded",
+            "method": "POST"
+          }
+        }
+      ],
+      "title": "Repartition des connexions Zeek par service",
+      "type": "piechart"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "splunk-rest"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 8,
+        "y": 18
+      },
+      "id": 6,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "heure",
+              "text": "heure",
+              "type": "string"
+            },
+            {
+              "selector": "id.orig_h",
+              "text": "id.orig_h",
+              "type": "string"
+            },
+            {
+              "selector": "id.resp_h",
+              "text": "id.resp_h",
+              "type": "string"
+            },
+            {
+              "selector": "method",
+              "text": "method",
+              "type": "string"
+            },
+            {
+              "selector": "uri",
+              "text": "uri",
+              "type": "string"
+            },
+            {
+              "selector": "user_agent",
+              "text": "user_agent",
+              "type": "string"
+            },
+            {
+              "selector": "status_code",
+              "text": "status_code",
+              "type": "string"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest"
+          },
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "body_content_type": "application/x-www-form-urlencoded",
+            "body_form": [
+              {
+                "key": "search",
+                "value": "search index=nids_zeek uri=* | search uri=\"*UNION*\" OR uri=\"*SELECT*\" OR uri=\"*'*\" OR uri=\"*../*\" OR user_agent=\"*Nikto*\" OR user_agent=\"*sqlmap*\" OR user_agent=\"*Nmap*\" | eval heure=strftime(_time,\"%Y-%m-%d %H:%M:%S\") | sort -_time | head 100 | table heure id.orig_h id.resp_h method uri user_agent status_code"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ],
+            "body_type": "x-www-form-urlencoded",
+            "method": "POST"
+          }
+        }
+      ],
+      "title": "Journal HTTP suspect (http.log)",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "splunk-rest"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 27
+      },
+      "id": 7,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "heure",
+              "text": "heure",
+              "type": "string"
+            },
+            {
+              "selector": "note",
+              "text": "note",
+              "type": "string"
+            },
+            {
+              "selector": "src",
+              "text": "src",
+              "type": "string"
+            },
+            {
+              "selector": "msg",
+              "text": "msg",
+              "type": "string"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "splunk-rest"
+          },
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "csv",
+          "url": "https://192.168.20.30:8089/services/search/jobs/export",
+          "url_options": {
+            "body_content_type": "application/x-www-form-urlencoded",
+            "body_form": [
+              {
+                "key": "search",
+                "value": "search index=nids_zeek note=* | eval heure=strftime(_time,\"%Y-%m-%d %H:%M:%S\") | sort -_time | head 100 | table heure note src msg"
+              },
+              {
+                "key": "output_mode",
+                "value": "csv"
+              },
+              {
+                "key": "earliest_time",
+                "value": "${__from:date:seconds}"
+              },
+              {
+                "key": "latest_time",
+                "value": "${__to:date:seconds}"
+              }
+            ],
+            "body_type": "x-www-form-urlencoded",
+            "method": "POST"
+          }
+        }
+      ],
+      "title": "Notifications Zeek (notice.log)",
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": [
+    "nids",
+    "suricata",
+    "zeek",
+    "tp1"
+  ],
+  "templating": {
+    "list": [
+      {
+        "allValue": "*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "includeAll": true,
+        "label": "IP source",
+        "multi": false,
+        "name": "src_ip",
+        "options": [],
+        "query": "192.168.10.10,192.168.10.20,192.168.20.11",
+        "type": "custom"
+      },
+      {
+        "allValue": "*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "includeAll": true,
+        "label": "Severite (1=haute)",
+        "multi": false,
+        "name": "severity",
+        "options": [],
+        "query": "1,2,3",
+        "type": "custom"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "timezone": "browser",
+  "title": "Supervision NIDS - Suricata & Zeek",
+  "uid": "nids-suricata-zeek",
+  "version": 1
+}

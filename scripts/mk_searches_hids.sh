@@ -1,0 +1,11 @@
+B=https://192.168.3.145:8089/servicesNS/admin/search/saved/searches
+A="-sk -u admin:<MOT_DE_PASSE_SPLUNK>"
+mk(){ curl $A -o /dev/null -w "%{http_code} $1\n" $B --data-urlencode "name=$1" --data-urlencode "search=$2" -d dispatch.earliest_time=-24h -d dispatch.latest_time=now "${@:3}"; }
+mk "HIDS1 - Alertes Wazuh par niveau de regle" 'index=hids_wazuh | stats count by rule.level | sort -rule.level'
+mk "HIDS2 - Top des alertes par agent" 'index=hids_wazuh | stats count by agent.name, rule.description | sort -count | head 10'
+mk "HIDS3 - Evenements FIM (syscheck)" 'index=hids_wazuh syscheck.path=* | table _time agent.name syscheck.path syscheck.event rule.description'
+mk "HIDS4 - Echecs d'authentification SSH" 'index=hids_wazuh rule.groups="authentication_failed" | stats count by data.srcip, agent.name | sort -count'
+mk "HIDS5 - Erreurs Apache" 'index=hids_wazuh rule.groups="web" OR decoder.name="apache-errorlog" | table _time agent.name rule.description full_log'
+mk "ALERTE - Force brute SSH (rule 5763)" 'index=hids_wazuh rule.id=5763 | stats count by data.srcip' -d is_scheduled=1 -d cron_schedule="*/5 * * * *" -d dispatch.earliest_time=-5m -d alert_type="number of events" -d alert_comparator="greater than" -d alert_threshold=0 -d alert.track=1 -d alert.severity=5 -d actions=
+mk "ALERTE - Modification fichier critique (FIM)" 'index=hids_wazuh rule.id IN (100101,100102,550,554) | stats count by agent.name, syscheck.path, rule.description' -d is_scheduled=1 -d cron_schedule="*/5 * * * *" -d dispatch.earliest_time=-5m -d alert_type="number of events" -d alert_comparator="greater than" -d alert_threshold=0 -d alert.track=1 -d alert.severity=5 -d actions=
+mk "CORRELATION SOC - Reconnaissance NIDS suivie d'attaque HIDS" '(index=nids_suricata "Balayage SYN") OR (index=hids_wazuh rule.groups="authentication_failed") | eval attacker_ip=coalesce(src_ip, '"'"'data.srcip'"'"') | where isnotnull(attacker_ip) | stats earliest(_time) as debut, latest(_time) as fin, values(index) as sources, count as total_events by attacker_ip | eval duree_min=round((fin-debut)/60, 2) | where mvcount(sources) > 1 AND duree_min <= 10' -d is_scheduled=1 -d cron_schedule="*/5 * * * *" -d dispatch.earliest_time=-15m -d alert_type="number of events" -d alert_comparator="greater than" -d alert_threshold=0 -d alert.track=1 -d alert.severity=5 -d actions=

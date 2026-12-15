@@ -1,0 +1,22 @@
+<group name="local,syslog,sshd,syscheck,">
+
+    <!-- Regle 1 : Detection de depot/modification d'un fichier PHP dans /var/www/html (webshell potentiel) -->
+    <rule id="100101" level="12">
+        <if_sid>550,554</if_sid>
+        <regex type="pcre2">/var/www/html/\S+\.php' (added|modified)</regex>
+        <description>HIDS ALERTE CRITIQUE - Fichier PHP cree ou modifie dans /var/www/html (Webshell potentiel)</description>
+        <mitre>
+            <id>T1505.003</id>
+        </mitre>
+    </rule>
+
+    <!-- Regle 2 : Detection de creation d'un compte utilisateur local -->
+    <rule id="100102" level="10">
+        <if_sid>5902</if_sid>
+        <description>HIDS ALERTE - Creation d'un nouvel utilisateur systeme detectee</description>
+        <mitre>
+            <id>T1136.001</id>
+        </mitre>
+    </rule>
+
+</group>

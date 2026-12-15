@@ -1,0 +1,7 @@
+TP1 NIDS - Archive des configurations (L2)
+suricata/  : local.rules (SID 1000001-1000005), suricata.yaml (HOME_NET, af-packet eth0, eve-log, rule-files)
+zeek/      : local-failed-conn.zeek (notice >15 echecs S0/REJ en 30 s), local.zeek, node.cfg
+forwarder/ : inputs.conf, outputs.conf du Splunk Universal Forwarder
+splunk/    : indexes.conf, inputs.conf (9997), savedsearches.conf (SPL1-7 + 2 alertes), saved_searches_rest.sh
+grafana/   : provisioning de la source Infinity (mot de passe retire), dashboard JSON, script de generation
+probe/     : nids-capture.service (promiscuous + offloading desactive, persistant)

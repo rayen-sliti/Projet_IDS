@@ -1,0 +1,11 @@
+[Unit]
+Description=Mode promiscuous et desactivation offloading sur eth0
+After=network-online.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/ip link set eth0 up
+ExecStart=/usr/sbin/ip link set eth0 promisc on
+ExecStart=/usr/sbin/ethtool -K eth0 gro off lro off tso off gso off
+[Install]
+WantedBy=multi-user.target

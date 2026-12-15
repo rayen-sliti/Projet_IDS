@@ -1,0 +1,7 @@
+TP2 HIDS - Archive des configurations complementaires (L2)
+wazuh/           : local_rules.xml (deploye), ossec_agent.conf (config complete de l'agent, FIM+logs)
+forwarder_wazuh/ : inputs.conf, outputs.conf du 2e Universal Forwarder (sur le Wazuh Manager)
+splunk/          : indexes.conf (3 index dont hids_wazuh), savedsearches.conf (SPL + alertes + correlation)
+grafana/         : dashboard_hids_wazuh_export.json, dashboard_vue_soc_unifiee_export.json (dans L3)
+
+Voir aussi L2_configurations_TP1.zip pour les fichiers Suricata/Zeek/Forwarder du TP1 (inchanges).
